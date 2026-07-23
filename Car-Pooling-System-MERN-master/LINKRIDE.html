@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Car Pooling System with Live Tracking</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a0a0a, #1a1a1a);
+            color: #ecf0f1;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .road-effect {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            height: 150px;
+            background: repeating-linear-gradient(90deg, 
+                transparent 0, transparent 50px, 
+                #ffd700 50px, #ffd700 100px);
+            animation: roadStripes 1s linear infinite;
+            opacity: 0.1;
+            z-index: 1;
+        }
+
+        @keyframes roadStripes {
+            0% { background-position: 0 0; }
+            100% { background-position: -100px 0; }
+        }
+
+        .login-container {
+            max-width: 400px;
+            width: 100%;
+            padding: 40px 30px;
+            background: #161616;
+            border-radius: 15px;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.2);
+            text-align: center;
+            animation: fadeIn 0.8s ease-out;
+            z-index: 1000;
+            border: 1px solid #ffd70033;
+            margin: 20px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .login-container h1 {
+            color: #ffd700;
+            font-size: 32px;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .login-container input {
+            width: 100%;
+            padding: 16px;
+            margin: 12px 0;
+            border: 1px solid #ffd70033;
+            border-radius: 8px;
+            background: #1a1a1a;
+            color: #ecf0f1;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .login-container input:focus {
+            border-color: #ffd700;
+            box-shadow: 0 0 15px #ffd70033;
+            outline: none;
+        }
+
+        .login-container button {
+            width: 100%;
+            padding: 16px;
+            background: #ffd700;
+            color: #1a1a1a;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+            font-weight: 600;
+        }
+
+        .login-container button:hover {
+            background: #ffdf4d;
+            box-shadow: 0 0 20px #ffd70066;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+            padding: 50px 30px;
+            background: #161616;
+            border-radius: 16px;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.2);
+            margin: 20px;
+            animation: slideIn 1s ease-in-out;
+            border: 1px solid #ffd70033;
+            z-index: 1000;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .container h1 {
+            color: #ffd700;
+            font-size: 40px;
+            margin-bottom: 40px;
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        .sos-button {
+            background: #ffd700;
+            color: #1a1a1a;
+            padding: 18px;
+            width: 100%;
+            font-size: 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 30px;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+        .sos-button:hover {
+            background: #ffdf4d;
+            box-shadow: 0 0 20px #ffd70066;
+        }
+
+        #map {
+            height: 450px;
+            border-radius: 12px;
+            border: 1px solid #ffd70033;
+            background: #1a1a1a;
+        }
+
+        .user-list {
+            margin-top: 50px;
+            background: #1a1a1a;
+            padding: 30px;
+            border-radius: 10px;
+            border: 1px solid #ffd70033;
+        }
+
+        .user-list h2 {
+            color: #ffd700;
+            font-size: 28px;
+            margin-bottom: 25px;
+        }
+
+        .user-list ul {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        .user-list li {
+            padding: 18px;
+            border-bottom: 1px solid #ffd70033;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            background: #1a1a1a;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .user-list li:hover {
+            transform: translateX(10px);
+            box-shadow: 0 4px 12px rgba(255, 215, 0, 0.1);
+        }
+
+        .license-image {
+            width: 120px;
+            height: auto;
+            border-radius: 8px;
+            border: 1px solid #ffd70033;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .form-row input {
+            flex: 1;
+            padding: 14px;
+            border: 1px solid #ffd70033;
+            border-radius: 8px;
+            background: #1a1a1a;
+            color: #ecf0f1;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .form-row input:focus {
+            border-color: #ffd700;
+            box-shadow: 0 0 15px #ffd70033;
+            outline: none;
+        }
+
+        .end-trip-button {
+            background: #ffd700;
+            color: #1a1a1a;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .end-trip-button:hover {
+            background: #ffdf4d;
+            box-shadow: 0 0 15px #ffd70033;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        
+        .chatbot-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 300px;
+            background: #1a1a1a;
+            border: 1px solid #ffd70033;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.1);
+            z-index: 1001;
+            display: none;
+        }
+
+        .chatbot-header {
+            background: #ffd700;
+            color: #1a1a1a;
+            padding: 12px;
+            border-radius: 10px 10px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chatbot-messages {
+            height: 300px;
+            padding: 15px;
+            background: #161616;
+            overflow-y: auto;
+        }
+
+        .chatbot-input {
+            display: flex;
+            padding: 15px;
+            gap: 10px;
+            background: #1a1a1a;
+        }
+
+        .chatbot-input input {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid #ffd70033;
+            border-radius: 5px;
+            background: #161616;
+            color: #ecf0f1;
+        }
+
+        .chatbot-input button {
+            padding: 8px 12px;
+            background: #ffd700;
+            color: #1a1a1a;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .chatbot-toggle-button {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #ffd700;
+            color: #1a1a1a;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 0 15px #ffd70066;
+            z-index: 1001;
+        }
+
+        .chatbot-message {
+            padding: 8px 12px;
+            margin: 8px 0;
+            border-radius: 15px;
+            max-width: 80%;
+        }
+
+        .chatbot-message.user {
+            background: #ffd70033;
+            margin-left: auto;
+        }
+
+        .chatbot-message.bot {
+            background: #1a1a1a;
+            border: 1px solid #ffd70033;
+        }
+
+        .quick-replies {
+            display: flex;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .quick-reply {
+            background: #ffd700;
+            color: #1a1a1a;
+            padding: 8px 12px;
+            border-radius: 5px;
+            margin-right: 10px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .quick-reply:hover {
+            background: #ffdf4d;
+        }
+    </style>
+    <link rel="icon" href="C:\Users\vibbh\OneDrive\Desktop\LINKRIDE.png" type="icon">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="road-effect"></div>
+
+    
+    <div class="login-container" id="loginPage">
+        <h1>Driver Login</h1>
+        <input type="text" id="username" placeholder="Username" required>
+        <input type="password" id="password" placeholder="Password" required>
+        <button onclick="login()">Start Engine</button>
+    </div>
+
+    
+    <div class="container hidden" id="mainApp">
+        <h1>Car Pooling System</h1>
+        <button class="sos-button" onclick="sendSOS()">🚨 Emergency SOS</button>
+
+        <form id="carForm">
+            <div class="form-row">
+                <input type="text" id="name" placeholder="Name" required>
+                <input type="text" id="contactNumber" placeholder="Contact Number" required>
+                <input type="text" id="carModel" placeholder="Car Model" required>
+            </div>
+            <div class="form-row">
+                <input type="number" id="seatsAvailable" placeholder="Seats Available" min="1" required>
+                <input type="text" id="startLocation" placeholder="Start Location" required>
+                <input type="text" id="endLocation" placeholder="End Location" required>
+            </div>
+            <div class="form-row">
+                <input type="file" id="drivingLicense" accept="image/*" required>
+            </div>
+            <button type="submit" class="btn">Register Car</button>
+        </form>
+
+        <div id="map"></div>
+        <div class="user-list">
+            <h2>Registered Car Users</h2>
+            <ul id="userList"></ul>
+        </div>
+    </div>
+
+    
+    <button class="chatbot-toggle-button" onclick="toggleChatbot()">💬</button>
+    <div class="chatbot-container" id="chatbotContainer">
+        <div class="chatbot-header">
+            <h3>AI Assistant</h3>
+            <button onclick="toggleChatbot()">×</button>
+        </div>
+        <div class="chatbot-messages" id="chatbotMessages"></div>
+        <div class="chatbot-input">
+            <input type="text" id="chatbotInput" placeholder="Ask me anything...">
+            <button onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js"></script>
+    <script>
+        
+        function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            
+            if (username === 'admin' && password === 'password') {
+                document.getElementById('loginPage').classList.add('hidden');
+                document.getElementById('mainApp').classList.remove('hidden');
+                initMap(); 
+            } else {
+                alert('Invalid username or password');
+            }
+        }
+
+        let map;
+        let registeredUsers = [];
+
+        function initMap() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(position => {
+                    const lat = position.coords.latitude;
+                    const lon = position.coords.longitude;
+                    map = L.map('map').setView([lat, lon], 13);
+
+                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        attribution: '&copy; OpenStreetMap contributors'
+                    }).addTo(map);
+                }, () => {
+                    alert('Unable to retrieve your location. Please check your location settings.');
+                });
+            } else {
+                alert('Geolocation is not supported by this browser.');
+            }
+        }
+
+        function sendSOS() {
+            navigator.geolocation.getCurrentPosition(position => {
+                const lat = position.coords.latitude;
+                const lon = position.coords.longitude;
+                alert(`Emergency SOS Sent! Location: ${lat}, ${lon}\nNotifying Authorities.`);
+            });
+        }
+
+        document.getElementById('carForm').addEventListener('submit', function (event) {
+            event.preventDefault();
+
+            const name = document.getElementById('name').value;
+            const contactNumber = document.getElementById('contactNumber').value;
+            const carModel = document.getElementById('carModel').value;
+            const seatsAvailable = document.getElementById('seatsAvailable').value;
+            const startLocation = document.getElementById('startLocation').value;
+            const endLocation = document.getElementById('endLocation').value;
+            const licenseFile = document.getElementById('drivingLicense').files[0];
+
+            if (!licenseFile) {
+                alert("Please upload a driving license.");
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const licenseImage = e.target.result;
+
+                Promise.all([
+                    fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${startLocation}`).then(response => response.json()),
+                    fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${endLocation}`).then(response => response.json())
+                ]).then(([startData, endData]) => {
+                    if (startData.length > 0 && endData.length > 0) {
+                        const startLat = startData[0].lat;
+                        const startLon = startData[0].lon;
+                        const endLat = endData[0].lat;
+                        const endLon = endData[0].lon;
+
+                        const user = {
+                            name,
+                            contactNumber,
+                            carModel,
+                            seatsAvailable,
+                            startLocation,
+                            endLocation,
+                            licenseImage,
+                            startLat,
+                            startLon,
+                            endLat,
+                            endLon,
+                            routingControl: null
+                        };
+
+                        registeredUsers.push(user);
+                        displayRegisteredUsers();
+                        calculateAndDisplayRoute(user);
+
+                        document.getElementById('carForm').reset();
+                    } else {
+                        alert("Could not find start or end location.");
+                    }
+                });
+            };
+            reader.readAsDataURL(licenseFile);
+        });
+
+        function displayRegisteredUsers() {
+            const userList = document.getElementById('userList');
+            userList.innerHTML = '';
+
+            registeredUsers.forEach((user, index) => {
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <div class="user-info">
+                        <strong>Name:</strong> ${user.name}<br>
+                        <strong>Contact:</strong> ${user.contactNumber}<br>
+                        <strong>Car Model:</strong> ${user.carModel}<br>
+                        <strong>Seats Available:</strong> ${user.seatsAvailable}<br>
+                        <strong>Start:</strong> ${user.startLocation}<br>
+                        <strong>End:</strong> ${user.endLocation}
+                    </div>
+                    <img src="${user.licenseImage}" alt="Driving License" class="license-image">
+                    <button class="end-trip-button" onclick="endTrip(${index})">End Trip</button>
+                `;
+                userList.appendChild(li);
+            });
+        }
+
+        function calculateAndDisplayRoute(user) {
+            const routingControl = L.Routing.control({
+                waypoints: [
+                    L.latLng(user.startLat, user.startLon),
+                    L.latLng(user.endLat, user.endLon)
+                ],
+                routeWhileDragging: false,
+                lineOptions: {
+                    styles: [{ color: 'blue', opacity: 0.7, weight: 5 }]
+                },
+                show: false
+            }).addTo(map);
+
+            user.routingControl = routingControl;
+        }
+
+        function endTrip(index) {
+            const user = registeredUsers[index];
+            if (user.routingControl) {
+                map.removeControl(user.routingControl);
+            }
+            registeredUsers.splice(index, 1);
+            displayRegisteredUsers();
+        }
+
+        let isChatbotOpen = false;
+
+        function toggleChatbot() {
+            const chatbotContainer = document.getElementById('chatbotContainer');
+            isChatbotOpen = !isChatbotOpen;
+            chatbotContainer.style.display = isChatbotOpen ? 'block' : 'none';
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatbotInput');
+            const message = input.value.trim();
+            if (!message) return;
+
+            const messagesDiv = document.getElementById('chatbotMessages');
+            messagesDiv.innerHTML += `<div class="chatbot-message user">${message}</div>`;
+
+            
+            setTimeout(() => {
+                const botResponse = getBotResponse(message);
+                messagesDiv.innerHTML += `<div class="chatbot-message bot">${botResponse.text}</div>`;
+                if (botResponse.quickReplies) {
+                    addQuickReplies(botResponse.quickReplies);
+                }
+                messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            }, 500);
+
+            input.value = '';
+        }
+
+        function getBotResponse(message) {
+            const responses = {
+                'hi': { text: 'Hello! How can I assist you today?', quickReplies: ['What is carpooling?', 'How does it work?', 'How do I register?'] },
+                'what is carpooling?': { text: 'Carpooling is a shared travel arrangement where multiple people use a single vehicle to reduce costs and environmental impact.' },
+                'how does it work?': { text: 'Carpooling works by connecting drivers with passengers who have similar routes. You can register as a driver or passenger and share the journey.' },
+                'how do i register?': { text: 'To register, fill out the car registration form in our app with your details and start offering or booking rides!' },
+                'help': { text: 'Here are some commands: "book ride", "cancel ride", "check status"' },
+                'book ride': { text: 'Please use the registration form to book a ride' },
+                'default': { text: 'I didn\'t understand that. Please try again.' }
+            };
+            return responses[message.toLowerCase()] || responses['default'];
+        }
+
+        function addQuickReplies(quickReplies) {
+            const messagesDiv = document.getElementById('chatbotMessages');
+            const quickRepliesDiv = document.createElement('div');
+            quickRepliesDiv.classList.add('quick-replies');
+
+            quickReplies.forEach(reply => {
+                const button = document.createElement('div');
+                button.classList.add('quick-reply');
+                button.textContent = reply;
+                button.onclick = () => {
+                    sendQuickReply(reply);
+                };
+                quickRepliesDiv.appendChild(button);
+            });
+
+            messagesDiv.appendChild(quickRepliesDiv);
+        }
+
+        function sendQuickReply(reply) {
+            const input = document.getElementById('chatbotInput');
+            input.value = reply;
+            sendMessage();
+        }
+    </script>
+</body>
+</html>
